@@ -20,7 +20,7 @@ Run before every commit or PR:
 npm run check
 ```
 
-(`npm run build && npm run typecheck && npm test && npm run secret-scan`)
+(`npm run build && npm run typecheck && npm test && npm run secret-scan && npm run test:packed`)
 
 ## Directory Map
 

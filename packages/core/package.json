@@ -1,6 +1,6 @@
 {
   "name": "@cf-mcp-kit/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency Cloudflare Workers native OAuth 2.1 + MCP Streamable HTTP core library.",
   "license": "MIT",
   "type": "module",
@@ -50,6 +50,7 @@
     "src"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build && node -e \"require('node:fs').copyFileSync('../../LICENSE', 'dist/LICENSE')\""
   }
 }

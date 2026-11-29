@@ -1,9 +1,13 @@
 import { build } from 'esbuild';
 import { Miniflare, Response as RuntimeResponse } from 'miniflare';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { UnauthorizedError, type OAuthClientProvider } from '@modelcontextprotocol/sdk/client/auth.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import type { OAuthClientInformationMixed, OAuthTokens } from '@modelcontextprotocol/sdk/shared/auth.js';
 import { beforeAll, expect, it } from 'vitest';
 import { randomToken } from '@cf-mcp-kit/core';
 import {
-  approve, consent, exchange, issue, issuedCode, oauthError, origin, passphrase, post, read, refresh,
+  approve, callback, consent, exchange, issue, issuedCode, oauthError, origin, passphrase, post, read, refresh,
   register, registerRequest, rpc, tokenPair, write, type Dispatch,
 } from '../oauth-flow.js';
 
@@ -23,6 +27,57 @@ function transport(mf: Miniflare): Dispatch {
     return new Response(await raw.text(), { status: raw.status, headers: [...raw.headers.entries()] });
   };
 }
+
+it('connects the official SDK through discovery, DCR, interactive PKCE and a tool call', async () => {
+  const mf = new Miniflare({ modules: true, script: bundle, compatibilityDate, kvNamespaces: ['OAUTH_KV'],
+    bindings: { PUBLIC_ORIGIN: origin, OWNER_PASSPHRASE: passphrase } });
+  const send = transport(mf);
+  let info: OAuthClientInformationMixed | undefined;
+  let tokens: OAuthTokens | undefined;
+  let authorizationUrl: URL | undefined;
+  let verifier = '';
+  const provider: OAuthClientProvider = {
+    redirectUrl: callback,
+    clientMetadata: { client_name: 'SDK smoke', redirect_uris: [callback], token_endpoint_auth_method: 'none', scope: read },
+    state: () => 'return-state',
+    clientInformation: () => info, saveClientInformation: value => { info = value; },
+    tokens: () => tokens, saveTokens: value => { tokens = value; },
+    codeVerifier: () => verifier, saveCodeVerifier: value => { verifier = value; },
+    redirectToAuthorization: url => { authorizationUrl = url; },
+  };
+  const visits: string[] = [];
+  const openTransport = () => new StreamableHTTPClientTransport(new URL('/mcp', origin), {
+    authProvider: provider,
+    fetch: async (url, init) => {
+      const target = new URL(url);
+      expect(target.origin).toBe(origin);
+      const response = await send(new Request(url, init));
+      visits.push(`${init?.method ?? 'GET'} ${target.pathname} ${response.status}`);
+      return response;
+    },
+  });
+  const client = new Client({ name: 'sdk-smoke', version: '1.0.0' });
+  try {
+    const initial = openTransport();
+    await expect(client.connect(initial)).rejects.toThrow(UnauthorizedError);
+    expect(authorizationUrl?.pathname).toBe('/authorize');
+    const page = await send(new Request(authorizationUrl!));
+    const cookie = page.headers.get('set-cookie')!.split(';')[0]!;
+    const handle = (await page.text()).match(/name="handle" value="([^"]+)"/)![1]!;
+    const code = issuedCode(await send(approve({ cookie, handle })));
+    await initial.finishAuth(code);
+    const session = openTransport();
+    await client.connect(session);
+    expect(session.protocolVersion).toBe('2025-11-25');
+    expect((await client.listTools()).tools.map(tool => tool.name)).toEqual(['server_status']);
+    expect((await client.callTool({ name: 'server_status', arguments: {} })).structuredContent).toMatchObject({ ok: true });
+    expect(visits).toEqual(expect.arrayContaining(['POST /mcp 401', 'GET /.well-known/oauth-protected-resource/mcp 200',
+      'GET /.well-known/oauth-authorization-server 200', 'POST /oauth/register 201', 'POST /oauth/token 200']));
+  } finally {
+    await client.close();
+    await mf.dispose();
+  }
+});
 
 it.each([false, true])('template OAuth and MCP with real KV and WRITE_TOOLS_ENABLED=%s', async enabled => {
   const mf = new Miniflare({ modules: true, script: bundle, compatibilityDate, kvNamespaces: ['OAUTH_KV'],

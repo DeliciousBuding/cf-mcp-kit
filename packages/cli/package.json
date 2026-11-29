@@ -1,6 +1,6 @@
 {
   "name": "@cf-mcp-kit/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Minimal project scaffolder for Cloudflare Workers MCP servers using @cf-mcp-kit/core.",
   "license": "MIT",
   "type": "module",
@@ -21,6 +21,7 @@
     "src"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/stage-templates.mjs",
+    "prepack": "npm run build && node -e \"require('node:fs').copyFileSync('../../LICENSE', 'dist/LICENSE')\""
   }
 }

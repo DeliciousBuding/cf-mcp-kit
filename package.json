@@ -1,6 +1,6 @@
 {
   "name": "cf-mcp-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Zero-bloat OAuth 2.1 + MCP Streamable HTTP standard, core runtime library, and scaffold kit for Cloudflare Workers.",
   "license": "MIT",
@@ -20,7 +20,8 @@
     "test:workers": "vitest run tests/workers",
     "test:template": "vitest run tests/template-e2e.test.ts",
     "secret-scan": "node scripts/secret-scan.mjs --history",
-    "check": "npm run build && npm run typecheck && npm test && npm run secret-scan"
+    "test:packed": "python scripts/test-packed.py",
+    "check": "npm run build && npm run typecheck && npm test && npm run secret-scan && npm run test:packed"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250906.0",
@@ -29,6 +30,7 @@
     "fast-check": "^4.3.0",
     "miniflare": "^4.20250906.0",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "@modelcontextprotocol/sdk": "1.32.2"
   }
 }

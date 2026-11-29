@@ -1,6 +1,6 @@
 # cf-mcp-kit
 
-> **Zero-dependency, D1-first OAuth 2.1 + MCP Streamable HTTP toolkit for self-hosted Cloudflare Workers** — ~17 KiB gzipped, native Cloudflare Access & PBKDF2 gates, SSE upstream proxy, and 900+ property-tested security invariants.
+> **Zero-dependency, D1-first OAuth 2.1 + MCP Streamable HTTP toolkit for self-hosted Cloudflare Workers** — ~17 KiB gzipped, native Cloudflare Access & PBKDF2 gates, SSE upstream proxy, and eight security invariants covered by 900+ property cases.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -36,7 +36,7 @@ See the full ecosystem comparison & bundle benchmarks in [docs/ecosystem-and-per
   - PBKDF2-SHA256 (`100,000` iterations, Workers WebCrypto compliant) and domain-separated SHA-256 constant-time passphrase verification.
   - Zero-JS consent page with `__Host-` browser-bound CSRF cookie, CSP/anti-framing headers, and `consentPage` customization hooks.
 - **Dual MCP Modes**:
-  - **Local MCP Server (`createMcpHandler`)**: Stateless Streamable HTTP (`2026-07-28`, `2025-06-18`, `2025-03-26`, `2024-11-05`), zero-dep prototype-safe JSON Schema validator, dual-gated write tools (`WRITE_TOOLS_ENABLED` + write scope), and `resources/list` + `resources/read` (MCP Apps compatible).
+  - **Local MCP Server (`createMcpHandler`)**: Stateless Streamable HTTP (`2026-07-28`, `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05`), zero-dep prototype-safe JSON Schema validator, dual-gated write tools (`WRITE_TOOLS_ENABLED` + write scope), and `resources/list` + `resources/read` (MCP Apps compatible).
   - **Streaming Upstream Proxy (`createMcpProxyHandler`)**: Preserves upstream `text/event-stream` SSE streams, HTTP status, and `mcp-session-id` with subject-bound upstream headers and `redirect: 'manual'`.
 - **Modular Subpath Exports**: Import everything from `@cf-mcp-kit/core`, or pick individual primitives from `/crypto`, `/security`, `/storage`, `/identity`, `/oauth`, `/mcp`, `/worker`, `/types`.
 - **Verified Security Invariants**: 8 documented invariants (`INV-1`–`INV-8`) verified by **900+ `fast-check` property cases** and real `workerd` (Miniflare) E2E tests (KV, D1 concurrency, SSE streaming, RSA-2048 Access JWT).
@@ -45,23 +45,27 @@ See the full ecosystem comparison & bundle benchmarks in [docs/ecosystem-and-per
 
 ## Quick Start
 
+Use Node.js 22.12+ and npm. The GitHub release contains installable CLI and core tarballs. The generated Worker pins its core dependency to the matching release asset.
+
 ```bash
+npm exec --yes --package=https://github.com/DeliciousBuding/cf-mcp-kit/releases/download/v0.1.1/cf-mcp-kit-cli-0.1.1.tgz -- cf-mcp-kit init my-notes-mcp --template d1 --scope notes
+cd my-notes-mcp
+cp wrangler.example.jsonc wrangler.jsonc
+cp .dev.vars.example .dev.vars
+# Set your own local passphrase and signing secret in .dev.vars before starting.
 npm install
-npm run check   # build + typecheck + vitest (fast-check + Miniflare workerd) + secret-scan
+npm run typecheck
+npm run db:migrate:local
+npm run dev
 ```
 
-### Scaffold a new Worker
+For a KV Worker, select `--template basic` and skip the D1 migration. To add the core to an existing Worker:
 
 ```bash
-# Recommended: atomic D1 storage + atomic D1 rate limits (zero KV writes)
-node packages/cli/dist/bin.js init my-notes-mcp --template d1 --dir ./my-notes-mcp --scope notes
-
-# Or KV-backed starter
-node packages/cli/dist/bin.js init my-notes-mcp --template basic --dir ./my-notes-mcp --scope notes
-
-# Generate a Workers-compatible PBKDF2-SHA256 passphrase hash for OWNER_PASSPHRASE_HASH
-node packages/cli/dist/bin.js hash-password "your-high-entropy-passphrase"
+npm install https://github.com/DeliciousBuding/cf-mcp-kit/releases/download/v0.1.1/cf-mcp-kit-core-0.1.1.tgz
 ```
+
+Contributors can run `npm ci && npm run check` with Python 3, Node.js and npm. The release check installs both packed starters in a temporary directory, runs their typechecks and starts local Workers. The official TypeScript SDK 1.32.2 test covers OAuth discovery, registration, PKCE consent, `2025-11-25` negotiation and a read-only tool call in workerd.
 
 ### Minimal D1 Worker Example
 

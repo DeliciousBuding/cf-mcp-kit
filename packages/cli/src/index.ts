@@ -38,7 +38,7 @@ const VALID_SCOPE_RE = /^[a-z][a-z0-9_-]{1,24}$/;
 export function getTemplateDir(template: TemplateKind = 'basic'): string {
   const here = dirname(fileURLToPath(import.meta.url));
   const folder = template === 'd1' ? 'd1-mcp-worker' : 'basic-mcp-worker';
-  return resolve(here, `../../../templates/${folder}`);
+  return resolve(here, '../dist/templates', folder);
 }
 
 export function scaffoldMcpWorker(options: ScaffoldOptions): ScaffoldResult {

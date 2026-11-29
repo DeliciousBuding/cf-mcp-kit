@@ -36,3 +36,6 @@ jobs:
 
       - name: Secret & public hygiene scan
         run: npm run secret-scan
+
+      - name: Install and run packed starters outside the workspace
+        run: npm run test:packed

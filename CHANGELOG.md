@@ -2,6 +2,12 @@
 
 All notable changes to `cf-mcp-kit` will be documented in this file.
 
+## [0.1.1] - 2026-11-29
+
+- Distribute installable core and CLI tarballs on GitHub Releases. The CLI carries both starter templates, the D1 migration and pinned development tools.
+- Verify packed installs outside the workspace with TypeScript, Wrangler and local D1 migrations.
+- Negotiate MCP `2025-11-25` with the official TypeScript SDK 1.32.2, including discovery, interactive PKCE and tool calls.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added

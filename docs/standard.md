@@ -90,7 +90,7 @@
    - `/mcp` 仅接受 `POST`；非 `POST` 返回 HTTP `405` + `Allow: POST` + JSON-RPC `-32000`。
    - 拒绝批量 JSON-RPC 数组请求（返回 `-32600`），强制校验 `jsonrpc: "2.0"`、合法 `id` 类型与字符串 `method`。
    - 强制流式字节上限（默认 32 KiB，代理模式 64 KiB），超限在读取阶段立即 `reader.cancel()` 并返 HTTP `413`。
-   - 支持标准方法：`initialize`（版本协商 `2026-07-28` / `2025-06-18` / `2025-03-26` / `2024-11-05`，返 `mcp-session-id`）、notification（无 `id` 返 HTTP `202`）、`ping`、`tools/list`、`tools/call`、`resources/list`、`resources/read`（按 scope 隔离，支持 MCP Apps HTML 资源）、`prompts/list`。
+   - 支持标准方法：`initialize`（版本协商 `2026-07-28` / `2025-11-25` / `2025-06-18` / `2025-03-26` / `2024-11-05`，返 `mcp-session-id`）、notification（无 `id` 返 HTTP `202`）、`ping`、`tools/list`、`tools/call`、`resources/list`、`resources/read`（按 scope 隔离，支持 MCP Apps HTML 资源）、`prompts/list`。
 2. **工具返回与错误封装**：
    - 成功结果使用 `jsonToolResult(payload)` 或大结果 `compactToolResult(payload, summary)`（避免 `text` 与 `structuredContent` 重复翻倍 token）。
    - **空业务结果 ≠ 错误**（如搜索 0 条记录返回正常结果，`isError` 为 `false`/省略）。
@@ -124,7 +124,7 @@
 ```bash
 npm run check
 ```
-（依次执行 `npm run build`、`npm run typecheck`、`npm test`、`node scripts/secret-scan.mjs --history`。）
+（依次执行 `npm run build`、`npm run typecheck`、`npm test`、`node scripts/secret-scan.mjs --history` 与 `npm run test:packed`。）
 
 `secret-scan.mjs` 同时扫描工作树与分支/标签/远程/HEAD 历史 `blob`（排除 tag/tree 元数据防误报），拦截：
 - 各类云/平台 API Token（Cloudflare、GitHub、OpenAI、AWS、Slack、私钥块、长 Bearer 字面量）；
