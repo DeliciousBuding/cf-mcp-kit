@@ -16,7 +16,7 @@ export interface ScaffoldOptions {
   name: string;
   /** Template flavor: 'd1' (recommended, atomic D1 + zero KV writes) or 'basic' (KV). Default: 'basic'. */
   template?: TemplateKind;
-  /** Scope prefix, e.g. notes -> notes:read, notes:write (defaults to first segment of name) */
+  /** Defaults to the first name segment if it is 2–25 characters, otherwise the first 25 characters of the name. */
   scopePrefix?: string;
   /** Canonical placeholder origin in wrangler.example.jsonc */
   publicOrigin?: string;
@@ -54,9 +54,11 @@ export function scaffoldMcpWorker(options: ScaffoldOptions): ScaffoldResult {
     throw new Error(`Invalid template "${String(template)}". Use "basic" or "d1".`);
   }
 
-  const scopePrefix = (options.scopePrefix ?? name.split('-')[0] ?? 'app').trim();
+  const firstSegment = name.split('-', 1)[0]!;
+  const defaultScope = VALID_SCOPE_RE.test(firstSegment) ? firstSegment : name.slice(0, 25);
+  const scopePrefix = (options.scopePrefix ?? defaultScope).trim();
   if (!VALID_SCOPE_RE.test(scopePrefix)) {
-    throw new Error(`Invalid scopePrefix "${scopePrefix}". Use lowercase letters/numbers/_/-. `);
+    throw new Error(`Invalid scopePrefix "${scopePrefix}". Use 2–25 characters starting with a lowercase letter, followed by lowercase letters, digits, _ or -.`);
   }
 
   const publicOrigin = (options.publicOrigin ?? `https://${name}.example.com`).replace(/\/+$/, '');

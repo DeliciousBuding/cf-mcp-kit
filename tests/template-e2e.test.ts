@@ -50,7 +50,9 @@ it('rejects invalid scaffold names and scope prefixes before writing', () => {
   try {
     const targetDir = join(temp, 'worker');
     expect(() => scaffoldMcpWorker({ name: 'invalid name', targetDir })).toThrow(/name/);
-    expect(() => scaffoldMcpWorker({ name: 'valid-name', scopePrefix: 'invalid scope', targetDir })).toThrow(/scopePrefix/);
+    for (const scopePrefix of ['invalid scope', 'x', 'a'.repeat(26), '']) {
+      expect(() => scaffoldMcpWorker({ name: 'valid-name', scopePrefix, targetDir })).toThrow(/scopePrefix/);
+    }
     expect(existsSync(targetDir)).toBe(false);
   } finally {
     expect(dirname(realpathSync(temp))).toBe(root);
