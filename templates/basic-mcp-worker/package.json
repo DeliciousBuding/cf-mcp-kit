@@ -1,0 +1,16 @@
+{
+  "name": "basic-mcp-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Minimal OAuth 2.1 + MCP Streamable HTTP Worker template powered by @cf-mcp-kit/core.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cf-mcp-kit/core": "0.1.0"
+  }
+}

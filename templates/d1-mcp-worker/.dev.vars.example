@@ -1,0 +1,18 @@
+# Local development secrets ONLY — NEVER commit `.dev.vars` to Git.
+# In production, configure all secrets with `wrangler secret put <NAME>`.
+
+PUBLIC_ORIGIN=http://127.0.0.1:8787
+ALLOW_LOOPBACK_REDIRECT=true
+ALLOWED_REDIRECT_HOSTS=chatgpt.com,openai.com,claude.ai
+
+# Option A (Recommended for production): Cloudflare Access
+# ACCESS_TEAM_DOMAIN=your-team.cloudflareaccess.com
+# ACCESS_AUD=your-access-aud-tag
+# ALLOWED_USER_EMAILS=operator@example.com
+
+# Option B (Local dev or non-Access fallback): high-entropy passphrase or PBKDF2 hash
+# Generate PBKDF2 hash with: cf-mcp-kit hash-password <passphrase>
+OWNER_PASSPHRASE=REPLACE_WITH_LOCAL_DEV_PASSPHRASE
+
+# Optional: enables self-contained HMAC access tokens (avoids AT writes on issue; verification still checks revocation/grant in D1)
+TOKEN_SIGNING_SECRET=REPLACE_WITH_RANDOM_32_BYTE_SECRET
