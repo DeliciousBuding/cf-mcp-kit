@@ -28,7 +28,7 @@
     "@types/node": "^24.9.2",
     "esbuild": "^0.28.2",
     "fast-check": "^4.3.0",
-    "miniflare": "^4.20250906.0",
+    "miniflare": "5.20261118.0-beta",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12",
     "@modelcontextprotocol/sdk": "1.32.2"

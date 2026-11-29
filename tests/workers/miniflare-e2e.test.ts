@@ -1,5 +1,6 @@
 import { build } from 'esbuild';
-import { Miniflare, Response as RuntimeResponse } from 'miniflare';
+import { type Miniflare, Response as RuntimeResponse } from 'miniflare';
+import { startMiniflare } from '../miniflare.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { UnauthorizedError, type OAuthClientProvider } from '@modelcontextprotocol/sdk/client/auth.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
@@ -29,7 +30,7 @@ function transport(mf: Miniflare): Dispatch {
 }
 
 it('connects the official SDK through discovery, DCR, interactive PKCE and a tool call', async () => {
-  const mf = new Miniflare({ modules: true, script: bundle, compatibilityDate, kvNamespaces: ['OAUTH_KV'],
+  const mf = startMiniflare({ modules: true, script: bundle, compatibilityDate, kvNamespaces: ['OAUTH_KV'],
     bindings: { PUBLIC_ORIGIN: origin, OWNER_PASSPHRASE: passphrase } });
   const send = transport(mf);
   let info: OAuthClientInformationMixed | undefined;
@@ -80,7 +81,7 @@ it('connects the official SDK through discovery, DCR, interactive PKCE and a too
 });
 
 it.each([false, true])('template OAuth and MCP with real KV and WRITE_TOOLS_ENABLED=%s', async enabled => {
-  const mf = new Miniflare({ modules: true, script: bundle, compatibilityDate, kvNamespaces: ['OAUTH_KV'],
+  const mf = startMiniflare({ modules: true, script: bundle, compatibilityDate, kvNamespaces: ['OAUTH_KV'],
     bindings: { PUBLIC_ORIGIN: origin, OWNER_PASSPHRASE: passphrase, WRITE_TOOLS_ENABLED: String(enabled), TOKEN_SIGNING_SECRET: randomToken() } });
   const send = transport(mf);
   try {
@@ -156,7 +157,7 @@ it('workerd proxy delivers the first SSE event before upstream can emit the seco
     } };`, resolveDir: process.cwd() }, bundle: true, write: false, format: 'esm' });
   let release!: () => void;
   const barrier = new Promise<void>(resolve => { release = resolve; });
-  const mf = new Miniflare({ workers: [
+  const mf = startMiniflare({ workers: [
     { name: 'proxy', modules: true, compatibilityDate, script: proxy.outputFiles[0]!.text, serviceBindings: { UPSTREAM: 'upstream' } },
     { name: 'upstream', modules: true, compatibilityDate, serviceBindings: { GATE: async () => { await barrier; return new RuntimeResponse(); } },
       script: `export default { async fetch(req, env) {

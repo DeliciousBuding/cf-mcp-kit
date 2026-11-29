@@ -1,7 +1,8 @@
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { build } from 'esbuild';
-import { Miniflare } from 'miniflare';
+import type { Miniflare } from 'miniflare';
+import { startMiniflare } from './miniflare.js';
 import { beforeAll, expect, it, vi } from 'vitest';
 import { scaffoldMcpWorker } from '@cf-mcp-kit/cli';
 import {
@@ -30,7 +31,7 @@ it('scaffolds a runnable worker with renamed scopes, ignored secrets and placeho
     expect(JSON.parse(text('package.json')).name).toBe('research-notes');
     expect(JSON.parse(text('tsconfig.json')).compilerOptions.strict).toBe(true);
     const bundle = await build({ entryPoints: [join(targetDir, cfg.main)], format: 'esm', bundle: true, write: false });
-    mf = new Miniflare({ modules: true, script: bundle.outputFiles[0]!.text, compatibilityDate,
+    mf = startMiniflare({ modules: true, script: bundle.outputFiles[0]!.text, compatibilityDate,
       kvNamespaces: ['OAUTH_KV'], bindings: cfg.vars });
     const prm = await mf.dispatchFetch(origin + '/.well-known/oauth-protected-resource/mcp');
     expect(await prm.json()).toMatchObject({ resource: origin + '/mcp', resource_name: 'research-notes',
@@ -58,7 +59,7 @@ it('rejects invalid scaffold names and scope prefixes before writing', () => {
 });
 
 it('D1 executes the schema, atomically consumes once and limits a concurrent burst', async () => {
-  const mf = new Miniflare({ modules: true, compatibilityDate, script: 'export default {fetch() {return new Response()}}', d1Databases: ['DB'] });
+  const mf = startMiniflare({ modules: true, compatibilityDate, script: 'export default {fetch() {return new Response()}}', d1Databases: ['DB'] });
   try {
     const db = await mf.getD1Database('DB');
     for (const sql of D1_OAUTH_SCHEMA_SQL.split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(sql).run();
@@ -161,7 +162,7 @@ it('scaffolds the D1 atomic template, runs migrations in workerd D1, and prunes 
       bundle: true,
       write: false,
     });
-    mf = new Miniflare({
+    mf = startMiniflare({
       modules: true,
       script: bundle.outputFiles[0]!.text,
       compatibilityDate,
