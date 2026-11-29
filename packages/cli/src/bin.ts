@@ -18,7 +18,8 @@ Usage:
 Options (init):
   --template <basic|d1>  Storage flavor: "d1" (atomic D1, zero KV writes) or "basic" (KV) [default: basic]
   --dir <path>           Target directory (default: ./<name>)
-  --scope <prefix>       OAuth scope prefix (default: first segment of <name>)
+  --scope <prefix>       OAuth scope prefix (default: first name segment if 2–25 characters,
+                         otherwise the first 25 characters of the name)
   --origin <url>         Placeholder PUBLIC_ORIGIN (default: https://<name>.example.com)
   --force                Overwrite existing directory
   -h, --help             Show this help

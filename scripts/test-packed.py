@@ -31,6 +31,22 @@ try {
 }
 """
 
+SCOPE_CHECK = """
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import worker, { createRegistry } from './src/index.ts';
+const [kind, prefix] = process.argv.slice(1);
+const read = `${prefix}:read`, write = `${prefix}:write`;
+const { vars } = JSON.parse(readFileSync('wrangler.example.jsonc', 'utf8'));
+const metadata = await worker.fetch(new Request(`${vars.PUBLIC_ORIGIN}/.well-known/oauth-protected-resource/mcp`), vars);
+assert.equal(metadata.status, 200);
+assert.deepEqual((await metadata.json()).scopes_supported, [read, write, 'offline_access']);
+const tools = createRegistry().visibleTools({ scopes: [read, write] }, true);
+const expected = [['server_status', [read]]];
+if (kind === 'basic') expected.push(['echo_note', [write]]);
+assert.deepEqual(tools.map(tool => [tool.name, tool.requiredScopes]), expected);
+"""
+
 
 def run(cwd, *args):
     env = {**os.environ, 'WRANGLER_SEND_METRICS': 'false', 'CI': 'true'}
@@ -70,6 +86,17 @@ def test_packages(temp, packages, released):
             package.write_text(json.dumps(manifest))
         shutil.copyfile(worker / 'wrangler.example.jsonc', worker / 'wrangler.jsonc')
         run(worker, NPM, *INSTALL)
+        # Fixtures share this starter's installed core, exactly as resolved from its tarball.
+        for project, prefix, options in [
+            (name, 'example', []),
+            ('x-notes', 'x-notes', []),
+            ('abcdefghijklmnopqrstuvwxyz-notes', 'abcdefghijklmnopqrstuvwxy', []),
+            ('x-reports', 'reports_v2', ['--scope', 'reports_v2']),
+        ]:
+            fixture = worker if project == name else worker / project
+            if fixture != worker:
+                run(temp, cli, 'init', project, '--template', kind, '--dir', str(fixture), *options)
+            run(fixture, 'node', '--experimental-strip-types', '--input-type=module', '-e', SCOPE_CHECK, kind, prefix)
         run(worker, NPM, 'run', 'typecheck')
         if kind == 'd1':
             run(worker, NPM, 'run', 'db:migrate:local')
