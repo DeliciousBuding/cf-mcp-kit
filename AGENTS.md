@@ -17,10 +17,10 @@ All 8 invariants (`INV-1`–`INV-8`) are documented in [docs/security-invariants
 Run before every commit or PR:
 
 ```bash
-npm run check
+pnpm run check
 ```
 
-(`npm run build && npm run typecheck && npm test && npm run secret-scan && npm run test:packed`)
+(`pnpm run build && pnpm run typecheck && pnpm test && pnpm run secret-scan && pnpm run test:packed`)
 
 ## Directory Map
 

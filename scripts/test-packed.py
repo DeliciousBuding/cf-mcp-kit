@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = json.loads((ROOT / 'packages/core/package.json').read_text())['version']
 RELEASE = f'https://github.com/DeliciousBuding/cf-mcp-kit/releases/download/v{VERSION}'
 NPM = shutil.which('npm.cmd' if os.name == 'nt' else 'npm')
+PNPM = shutil.which('pnpm.cmd' if os.name == 'nt' else 'pnpm')
 INSTALL = ['install', '--no-audit', '--no-fund']
 WORKER_CHECK = """
 import assert from 'node:assert/strict';
@@ -66,7 +67,7 @@ def test_packages(temp, packages, released):
     else:
         packages.mkdir(exist_ok=True, parents=True)
         for package in ('core', 'cli'):
-            run(ROOT, NPM, 'pack', '--silent', '-w', f'@cf-mcp-kit/{package}',
+            run(ROOT, PNPM, '--filter', f'@cf-mcp-kit/{package}', 'pack',
                 '--pack-destination', str(packages))
         cli_spec = str(packages / cli_name)
 

@@ -51,6 +51,6 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "prepack": "npm run build && node -e \"require('node:fs').copyFileSync('../../LICENSE', 'dist/LICENSE')\""
+    "prepack": "pnpm run build && node -e \"require('node:fs').copyFileSync('../../LICENSE', 'dist/LICENSE')\""
   }
 }

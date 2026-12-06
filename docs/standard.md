@@ -122,9 +122,9 @@
 ### 5.3 公开仓提交前门禁
 每次提交与 CI 必须执行：
 ```bash
-npm run check
+pnpm run check
 ```
-（依次执行 `npm run build`、`npm run typecheck`、`npm test`、`node scripts/secret-scan.mjs --history` 与 `npm run test:packed`。）
+（依次执行 `pnpm run build`、`pnpm run typecheck`、`pnpm test`、`node scripts/secret-scan.mjs --history` 与 `pnpm run test:packed`。）
 
 `secret-scan.mjs` 同时扫描工作树与分支/标签/远程/HEAD 历史 `blob`（排除 tag/tree 元数据防误报），拦截：
 - 各类云/平台 API Token（Cloudflare、GitHub、OpenAI、AWS、Slack、私钥块、长 Bearer 字面量）；
@@ -139,7 +139,7 @@ npm run check
 
 - **新建项目**：
   ```bash
-  npm run build
+  pnpm run build
   node packages/cli/dist/bin.js init my-mcp-worker --template d1 --scope app
   ```
 - **存量 Worker 迁移通用要点**：

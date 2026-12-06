@@ -18,24 +18,25 @@ jobs:
         with:
           fetch-depth: 0
 
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+          cache: pnpm
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       - name: Build packages
-        run: npm run build
+        run: pnpm run build
 
       - name: Typecheck
-        run: npm run typecheck
+        run: pnpm run typecheck
 
       - name: Test (property invariants + Miniflare workerd E2E + CLI)
-        run: npm test
+        run: pnpm test
 
       - name: Secret & public hygiene scan
-        run: npm run secret-scan
+        run: pnpm run secret-scan
 
       - name: Install and run packed starters outside the workspace
-        run: npm run test:packed
+        run: pnpm run test:packed

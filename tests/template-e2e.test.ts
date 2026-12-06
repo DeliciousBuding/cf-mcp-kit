@@ -30,7 +30,13 @@ it('scaffolds a runnable worker with renamed scopes, ignored secrets and placeho
       kv_namespaces: [{ binding: 'OAUTH_KV', id: 'REPLACE_WITH_KV_NAMESPACE_ID' }] });
     expect(JSON.parse(text('package.json')).name).toBe('research-notes');
     expect(JSON.parse(text('tsconfig.json')).compilerOptions.strict).toBe(true);
-    const bundle = await build({ entryPoints: [join(targetDir, cfg.main)], format: 'esm', bundle: true, write: false });
+    const bundle = await build({
+      entryPoints: [join(targetDir, cfg.main)],
+      format: 'esm',
+      bundle: true,
+      write: false,
+      alias: { '@cf-mcp-kit/core': join(root, 'packages/core/src/index.ts') },
+    });
     mf = startMiniflare({ modules: true, script: bundle.outputFiles[0]!.text, compatibilityDate,
       kvNamespaces: ['OAUTH_KV'], bindings: cfg.vars });
     const prm = await mf.dispatchFetch(origin + '/.well-known/oauth-protected-resource/mcp');
@@ -163,6 +169,7 @@ it('scaffolds the D1 atomic template, runs migrations in workerd D1, and prunes 
       format: 'esm',
       bundle: true,
       write: false,
+      alias: { '@cf-mcp-kit/core': join(root, 'packages/core/src/index.ts') },
     });
     mf = startMiniflare({
       modules: true,

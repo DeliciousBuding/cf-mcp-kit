@@ -65,7 +65,7 @@ For a KV Worker, select `--template basic` and skip the D1 migration. To add the
 npm install https://github.com/DeliciousBuding/cf-mcp-kit/releases/download/v0.1.1/cf-mcp-kit-core-0.1.1.tgz
 ```
 
-Contributors can run `npm ci && npm run check` with Python 3, Node.js and npm. The release check installs both packed starters in a temporary directory, runs their typechecks and starts local Workers. The official TypeScript SDK 1.32.2 test covers OAuth discovery, registration, PKCE consent, `2025-11-25` negotiation and a read-only tool call in workerd.
+Contributors can run `pnpm install --frozen-lockfile && pnpm run check` with Python 3, Node.js and pnpm. The release check installs both packed starters in a temporary directory, runs their typechecks and starts local Workers. The official TypeScript SDK 1.32.2 test covers OAuth discovery, registration, PKCE consent, `2025-11-25` negotiation and a read-only tool call in workerd.
 
 ### Minimal D1 Worker Example
 

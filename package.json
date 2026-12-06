@@ -5,15 +5,12 @@
   "description": "Zero-bloat OAuth 2.1 + MCP Streamable HTTP standard, core runtime library, and scaffold kit for Cloudflare Workers.",
   "license": "MIT",
   "type": "module",
+  "packageManager": "pnpm@10.34.9",
   "engines": {
     "node": ">=20"
   },
-  "workspaces": [
-    "packages/*",
-    "templates/*"
-  ],
   "scripts": {
-    "build": "npm run build -w @cf-mcp-kit/core && npm run build -w @cf-mcp-kit/cli",
+    "build": "pnpm --filter @cf-mcp-kit/core build && pnpm --filter @cf-mcp-kit/cli build",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p templates/basic-mcp-worker/tsconfig.json && tsc --noEmit -p templates/d1-mcp-worker/tsconfig.json",
     "test": "vitest run",
     "test:security": "vitest run tests/security",
@@ -21,7 +18,7 @@
     "test:template": "vitest run tests/template-e2e.test.ts",
     "secret-scan": "node scripts/secret-scan.mjs --history",
     "test:packed": "python scripts/test-packed.py",
-    "check": "npm run build && npm run typecheck && npm test && npm run secret-scan && npm run test:packed"
+    "check": "pnpm run build && pnpm run typecheck && pnpm test && pnpm run secret-scan && pnpm run test:packed"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250906.0",
